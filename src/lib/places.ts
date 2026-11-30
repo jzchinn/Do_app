@@ -16,7 +16,7 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
     const street = [p.housenumber, p.street].filter(Boolean).join(' ');
     return {
       id: `${p.osm_type}${p.osm_id}`,
-      name: p.name ?? street ?? query,
+      name: p.name || street || query,
       address: [street, p.city, p.state].filter(Boolean).join(', '),
       latitude: geometry.coordinates[1],
       longitude: geometry.coordinates[0],

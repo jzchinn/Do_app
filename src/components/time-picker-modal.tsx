@@ -7,14 +7,31 @@ import type { PlanTime } from '@/types/plan';
 const hours = Array.from({ length: 12 }, (_, index) => index + 1);
 const minutes = [0, 15, 30, 45];
 const periods = ['AM', 'PM'] as const;
+type Period = (typeof periods)[number];
+
+// Where the wheels start: the confirmed time, or 7:00 PM if none has been set.
+function wheelsFor(value: PlanTime | null): { hour: number; minute: number; period: Period } {
+  if (!value) return { hour: 7, minute: 0, period: 'PM' };
+  return { hour: value.hour % 12 || 12, minute: value.minute, period: value.hour < 12 ? 'AM' : 'PM' };
+}
 
 type Props = { visible: boolean; value: PlanTime | null; onConfirm: (time: PlanTime) => void; onClose: () => void };
 
 // Alarm-style wheels: hour, minute (15-minute steps), AM/PM.
 export function TimePickerModal({ visible, value, onConfirm, onClose }: Props) {
-  const [hour, setHour] = useState(value ? value.hour % 12 || 12 : 7);
-  const [minute, setMinute] = useState(value?.minute ?? 0);
-  const [period, setPeriod] = useState<(typeof periods)[number]>(value ? (value.hour < 12 ? 'AM' : 'PM') : 'PM');
+  const [wheels, setWheels] = useState(() => wheelsFor(value));
+  const [wasVisible, setWasVisible] = useState(visible);
+  const { hour, minute, period } = wheels;
+
+  // The modal stays mounted while closed, so each opening starts again from the confirmed time.
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) setWheels(wheelsFor(value));
+  }
+
+  const setHour = (next: number) => setWheels(current => ({ ...current, hour: next }));
+  const setMinute = (next: number) => setWheels(current => ({ ...current, minute: next }));
+  const setPeriod = (next: Period) => setWheels(current => ({ ...current, period: next }));
 
   function handleConfirm() {
     onConfirm({ hour: (hour % 12) + (period === 'PM' ? 12 : 0), minute });
@@ -34,7 +51,7 @@ export function TimePickerModal({ visible, value, onConfirm, onClose }: Props) {
               <Picker appearance="wheel" accessibilityLabel="Minute" selectedValue={minute} onValueChange={setMinute}>
                 {minutes.map(item => <Picker.Item key={item} label={String(item).padStart(2, '0')} value={item} />)}
               </Picker>
-              <Picker appearance="wheel" accessibilityLabel="AM or PM" selectedValue={period} onValueChange={next => setPeriod(next as (typeof periods)[number])}>
+              <Picker appearance="wheel" accessibilityLabel="AM or PM" selectedValue={period} onValueChange={next => setPeriod(next as Period)}>
                 {periods.map(item => <Picker.Item key={item} label={item} value={item} />)}
               </Picker>
             </Row>

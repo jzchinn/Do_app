@@ -1,3 +1,4 @@
+import { useAuth } from '@clerk/expo';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { toPostedPlan, type PlanDraft, type PlanForm, type PostedPlan } from '@/types/plan';
@@ -19,6 +20,16 @@ const PlansContext = createContext<Plans | null>(null);
 export function PlansProvider({ children }: { children: ReactNode }) {
   const [drafts, setDrafts] = useState<readonly PlanDraft[]>([]);
   const [posted, setPosted] = useState<readonly PostedPlan[]>([]);
+  const { isLoaded, userId } = useAuth();
+  const [owner, setOwner] = useState(userId);
+
+  // Plans belong to one account: clear them as soon as the signed-in user changes, including sign-out.
+  // Done during render so the next account never sees them, and without remounting the navigator below.
+  if (isLoaded && userId !== owner) {
+    setOwner(userId);
+    setDrafts([]);
+    setPosted([]);
+  }
   const counter = useRef(0);
   const newId = () => `${Date.now()}-${counter.current++}`;
 

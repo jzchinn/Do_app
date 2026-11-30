@@ -11,22 +11,23 @@ type Props = { place: Place | null; onChange: (place: Place | null) => void };
 // Type to search a real map location. The chosen place keeps its coordinates so it can become a map pin.
 export function PlaceSearch({ place, onChange }: Props) {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Place[]>([]);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  // The last finished search, tagged with its query so older results are never shown for newer text.
+  const [lastSearch, setLastSearch] = useState<{ query: string; results: Place[]; failed: boolean } | null>(null);
 
   const trimmed = query.trim();
   const searching = place === null && trimmed.length >= 3;
+  // Null while the current query is still waiting for its results.
+  const current = lastSearch?.query === trimmed ? lastSearch : null;
 
   useEffect(() => {
     if (!searching) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setStatus('loading');
       try {
-        setResults(await searchPlaces(trimmed, controller.signal));
-        setStatus('idle');
+        const results = await searchPlaces(trimmed, controller.signal);
+        if (!controller.signal.aborted) setLastSearch({ query: trimmed, results, failed: false });
       } catch {
-        if (!controller.signal.aborted) setStatus('error');
+        if (!controller.signal.aborted) setLastSearch({ query: trimmed, results: [], failed: true });
       }
     }, 400);
     return () => {
@@ -58,11 +59,11 @@ export function PlaceSearch({ place, onChange }: Props) {
       </View>
       {searching && (
         <View className="mt-2 overflow-hidden rounded-2xl border border-lime bg-background">
-          {status === 'loading' && results.length === 0 ? <ActivityIndicator color={colors.forest} className="py-4" /> : null}
-          {status === 'error' ? <Text className="p-4 font-poppins text-[13px] text-charcoal">Couldn&apos;t search places. Check your connection and try again.</Text> : null}
-          {status === 'idle' && results.length === 0 ? <Text className="p-4 font-poppins text-[13px] text-charcoal">No places found.</Text> : null}
-          {results.map(item => (
-            <TouchableOpacity key={item.id} accessibilityRole="button" activeOpacity={0.8} onPress={() => { onChange(item); setQuery(''); setResults([]); }} className="border-b border-lime/60 px-4 py-3">
+          {current === null ? <ActivityIndicator color={colors.forest} className="py-4" /> : null}
+          {current?.failed ? <Text className="p-4 font-poppins text-[13px] text-charcoal">Couldn&apos;t search places. Check your connection and try again.</Text> : null}
+          {current && !current.failed && current.results.length === 0 ? <Text className="p-4 font-poppins text-[13px] text-charcoal">No places found.</Text> : null}
+          {current?.results.map(item => (
+            <TouchableOpacity key={item.id} accessibilityRole="button" activeOpacity={0.8} onPress={() => { onChange(item); setQuery(''); setLastSearch(null); }} className="border-b border-lime/60 px-4 py-3">
               <Text numberOfLines={1} className="font-poppins-semibold text-[14px] text-charcoal">{item.name}</Text>
               {item.address ? <Text numberOfLines={1} className="font-poppins text-[12px] text-forest">{item.address}</Text> : null}
             </TouchableOpacity>
