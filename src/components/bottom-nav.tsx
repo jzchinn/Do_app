@@ -11,7 +11,7 @@ type NavItem = { key: NavKey; label: string; icon: SymbolViewProps['name']; href
 
 const navigation: NavItem[] = [
   { key: 'home', label: 'Home', icon: { ios: 'house.fill', android: 'home', web: 'home' }, href: '/home' },
-  { key: 'explore', label: 'Explore', icon: { ios: 'magnifyingglass', android: 'search', web: 'search' } },
+  { key: 'explore', label: 'Explore', icon: { ios: 'magnifyingglass', android: 'search', web: 'search' }, href: '/explore' },
   { key: 'friends', label: 'Friends', icon: { ios: 'person.2.fill', android: 'group', web: 'group' }, href: '/friends' },
   { key: 'notifications', label: 'Notifications', icon: { ios: 'bell', android: 'notifications', web: 'notifications' } },
   { key: 'messages', label: 'Messages', icon: { ios: 'bubble.right', android: 'chat_bubble', web: 'chat_bubble' } },
@@ -44,7 +44,7 @@ export function BottomNav({ active, onPressActive }: Props) {
           })}
         </View>
       </GlassView>
-      <Text className="mt-1 text-center font-poppins text-[9px] text-forest">Explore, notifications & messages coming soon</Text>
+      <Text className="mt-1 text-center font-poppins text-[9px] text-forest">Notifications & messages coming soon</Text>
     </View>
   );
 }

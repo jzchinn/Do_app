@@ -274,3 +274,32 @@
 @utility friends-toggle--active {
   @apply border-forest bg-forest;
 }
+
+/* Dev-only multi-user simulator (BEM). Block: sim. */
+@utility sim-chip {
+  @apply h-9 min-w-9 items-center justify-center rounded-full border border-lime bg-surface px-3.5;
+}
+
+@utility sim-chip--active {
+  @apply border-forest bg-forest;
+}
+
+@utility sim-chip__label {
+  @apply font-poppins-semibold text-[13px] text-forest;
+}
+
+@utility sim-chip__label--active {
+  @apply text-lime;
+}
+
+@utility sim-card {
+  @apply gap-3 rounded-2xl border border-lime bg-surface p-4;
+}
+
+@utility sim-card--matched {
+  @apply border-grass;
+}
+
+@utility sim-version {
+  @apply gap-2 border-t border-lime pt-3;
+}
