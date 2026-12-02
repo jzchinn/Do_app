@@ -43,6 +43,7 @@ export default function RootLayout() {
             {/* Set here, not inside the screen: changing a screen's own options while it is open re-presents it. */}
             <Stack.Screen name="drafts" options={{ headerShown: true, title: "Make a plan", headerTintColor: colors.forest, headerTitleStyle: { fontFamily: "Poppins-SemiBold" }, headerBackButtonDisplayMode: "minimal" }} />
             <Stack.Screen name="create-plan" options={{ presentation: "modal", headerShown: true, title: "New plan", headerTintColor: colors.forest, headerTitleStyle: { fontFamily: "Poppins-SemiBold" } }} />
+            <Stack.Screen name="simulator" options={{ headerShown: true, title: "Simulator", headerTintColor: colors.forest, headerTitleStyle: { fontFamily: "Poppins-SemiBold" }, headerBackButtonDisplayMode: "minimal" }} />
           </Stack>
         </PlansProvider>
       </SavedEventsProvider>
