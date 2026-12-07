@@ -1,5 +1,5 @@
 import { useAuth, useUser } from '@clerk/expo';
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity } from 'react-native';
 
@@ -28,6 +28,11 @@ export default function Profile() {
       <Text selectable className="font-poppins text-[15px] text-forest">{user?.primaryEmailAddress?.emailAddress}</Text>
       {error ? <Text accessibilityRole="alert" className="font-poppins text-[14px] text-charcoal">{error}</Text> : null}
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: pending }} disabled={pending} onPress={handleSignOut} className="auth-submit"><Text className="auth-submit__label">{pending ? 'Signing out…' : 'Sign out'}</Text></TouchableOpacity>
+      {__DEV__ && (
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} onPress={() => router.push('/simulator')} className="friends-edit self-start">
+          <Text className="font-poppins-semibold text-[14px] text-forest">Multi-user simulator (dev)</Text>
+        </TouchableOpacity>
+      )}
     </ScrollView>
   );
 }

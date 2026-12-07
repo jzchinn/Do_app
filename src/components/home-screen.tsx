@@ -6,8 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomNav } from '@/components/bottom-nav';
 import { EventCard } from '@/components/event-card';
+import { MakePlanButton } from '@/components/make-plan-button';
 import { images } from '@/constants/images';
 import { demoEvents, type DemoEvent, type EventCategory } from '@/data/demo-events';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useVisiblePlans } from '@/hooks/useVisiblePlans';
+import { savedPlanEvents } from '@/lib/plan-event';
 import { usePlans } from '@/store/plans';
 import { useSavedEvents } from '@/store/saved-events';
 import { formatDate, formatTime, type PostedPlan } from '@/types/plan';
@@ -28,9 +32,13 @@ export function HomeScreen({ profileImage, onOpenProfile, onCreatePlan }: Props)
   const [category, setCategory] = useState<EventCategory>('Going');
   const { savedIds, toggleSave } = useSavedEvents();
   const { posted } = usePlans();
+  const { id: viewer } = useCurrentUser();
+  const plans = useVisiblePlans(viewer);
   const myEvents = [...posted].sort((a, b) => a.date.getTime() - b.date.getTime() || minutesOfDay(a) - minutesOfDay(b)).map(toEvent);
   const demo = demoEvents.filter(event => category === 'Going' ? event.status === 'confirmed' : category === 'Past' ? event.status === 'past' : savedIds.has(event.id));
-  const events = category === 'My events' ? myEvents : demo;
+  // Saved also holds plans hearted on Explore, which come from the backend rather than the samples.
+  const saved = category === 'Saved' ? savedPlanEvents(plans ?? [], savedIds, viewer) : [];
+  const events = category === 'My events' ? myEvents : [...saved, ...demo];
 
   return (
     <View className="flex-1 bg-background">
@@ -42,13 +50,7 @@ export function HomeScreen({ profileImage, onOpenProfile, onCreatePlan }: Props)
             <Text accessibilityRole="header" className="font-poppins-bold text-[32px] leading-[42px] text-charcoal">Home</Text>
             <SymbolView name={{ ios: 'sparkle', android: 'auto_awesome', web: 'auto_awesome' }} size={23} tintColor={colors.grass} />
           </View>
-          <TouchableOpacity onPress={onCreatePlan} accessibilityRole="button" accessibilityLabel="Make a plan" activeOpacity={0.85} style={styles.planButton} className="h-14 flex-row items-center gap-2 rounded-full bg-forest pl-2 pr-3.5">
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-lime">
-              <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={20} weight="heavy" tintColor={colors.forest} />
-            </View>
-            <Text numberOfLines={1} className="font-poppins-bold text-[14px] text-lime">Make a plan</Text>
-            <Image source={images.doCheers} tintColor={colors.lime} className="h-6 w-6" resizeMode="contain" accessible={false} />
-          </TouchableOpacity>
+          <MakePlanButton onPress={onCreatePlan} />
           <TouchableOpacity onPress={onOpenProfile} accessibilityRole="button" accessibilityLabel="Open profile" activeOpacity={0.8} className="h-11 w-11 items-center justify-center rounded-full bg-lime">
             {profileImage ? <Image source={{ uri: profileImage }} className="h-9 w-9 rounded-full" /> : <SymbolView name={{ ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' }} size={34} tintColor={colors.forest} />}
           </TouchableOpacity>
@@ -82,6 +84,4 @@ export function HomeScreen({ profileImage, onOpenProfile, onCreatePlan }: Props)
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20 },
-  // A soft green glow around the button plus a faint inner highlight, so the main action invites a press.
-  planButton: { boxShadow: '0 0 18px 3px rgba(78, 159, 61, 0.55), inset 0 0 10px rgba(216, 233, 168, 0.22)' },
 });

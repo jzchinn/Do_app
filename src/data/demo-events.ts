@@ -10,6 +10,8 @@ type EventBase = {
   location: string;
   image: typeof images.homeTennis;
   initiallySaved: boolean;
+  // Shown on Explore cards, like "3–4 people".
+  groupSize?: string;
 };
 
 // Synthetic fixtures only. Unresolved events deliberately cannot contain attendees.

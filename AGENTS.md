@@ -20,6 +20,12 @@ Post-resolution expansion and renegotiation remain undecided; ask before impleme
 
 ---
 
+## Developer Mode (Multi-User Simulator)
+
+Read `docs/dev-mode.md` before working on matching, plan visibility, posting/accepting/suggesting, the Explore page, the Friends lists, or anything that needs more than one user. It records the matching decisions already made, the dev-only fake backend (`src/lib/fake-backend.ts`) that stands in for Supabase, the simulator screen, the test setup, and the planned "View as" user-switching work (on hold until the Explore page is built).
+
+---
+
 ## Tech Stack
 
 Use the following stack:
@@ -448,6 +454,7 @@ Known stand-ins that must be replaced before real users:
 - **Place search uses Photon (free OpenStreetMap search, no key).** Switch to Google Places or Mapbox before launch. Call it from a backend function so the API key stays secret. Only `searchPlaces()` in `src/lib/places.ts` needs to change; the `Place` type (name, address, latitude, longitude) stays the same. Photon's public server is for light use, and its results need the "© OpenStreetMap contributors" credit, which the place search currently shows.
 - **Drafts and posted plans live in memory only** (`src/store/plans.tsx`). Move them to Supabase so they survive an app restart.
 - **"Post plan" only adds the plan to the poster's own "My events" list.** Sharing it needs the Supabase `plans` table, eligibility rules, and matching.
+- **Shared plan logic runs on a dev-only fake backend** (`src/lib/fake-backend.ts`, in memory, six test users). Replace it with Supabase using the same call names; see `docs/dev-mode.md`.
 - **Posted plans use a placeholder picture** (the login texture) until real plan photos exist.
 
 ---
