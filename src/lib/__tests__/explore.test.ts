@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { exploreResults, type ExploreFilters } from '@/lib/explore';
+import { exploreResults, nextRefreshAt, type ExploreFilters } from '@/lib/explore';
 import type { PlanView } from '@/lib/fake-backend';
 
 const place = { id: 'p', name: 'Corner Bar', address: '', latitude: 0, longitude: 0 };
@@ -52,5 +52,18 @@ describe('exploreResults', () => {
     expect(ids([today, dinner], { ...base, categories: ['Drinks'] })).toEqual(['today']);
     expect(ids([today, dinner], { ...base, size: 'large' })).toEqual(['dinner']);
     expect(ids([today, dinner], { ...base, size: 'small' })).toEqual(['today']);
+  });
+});
+
+describe('nextRefreshAt', () => {
+  it('is just after the next plan starts', () => {
+    const tonight = plan('tonight', new Date(2026, 11, 1));
+    const tomorrow = plan('tomorrow', new Date(2026, 11, 2));
+    expect(nextRefreshAt([tomorrow, tonight], now)).toEqual(new Date(2026, 11, 1, 19, 0, 0, 1));
+  });
+
+  it('is midnight when no plan starts before then', () => {
+    expect(nextRefreshAt([plan('tomorrow', new Date(2026, 11, 2))], now)).toEqual(new Date(2026, 11, 2));
+    expect(nextRefreshAt([], now)).toEqual(new Date(2026, 11, 2));
   });
 });

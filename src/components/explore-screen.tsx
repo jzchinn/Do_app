@@ -9,27 +9,23 @@ import { BottomNav } from '@/components/bottom-nav';
 import { EventCard } from '@/components/event-card';
 import { MakePlanButton } from '@/components/make-plan-button';
 import { ExploreFilterModal } from '@/components/explore-filter-modal';
-import { images } from '@/constants/images';
 import { exploreGroups } from '@/data/activities';
-import type { DemoEvent } from '@/data/demo-events';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useExploreClock } from '@/hooks/useExploreClock';
 import { useVisiblePlans } from '@/hooks/useVisiblePlans';
 import { exploreResults, type SizeFilter, type WhenFilter } from '@/lib/explore';
+import { planToEvent } from '@/lib/plan-event';
 import { useSavedEvents } from '@/store/saved-events';
 import { colors } from '@/theme/colors';
-import { formatDate, formatSize, formatTime } from '@/types/plan';
 
 const whenFilters: WhenFilter[] = ['Upcoming', 'Today', 'Tomorrow', 'Weekend'];
-
-function describeSize(minSize: number, maxSize: number) {
-  return minSize === maxSize ? `${formatSize(maxSize)} people` : `${formatSize(minSize)}–${formatSize(maxSize)} people`;
-}
 
 export function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id: viewer } = useCurrentUser();
   const plans = useVisiblePlans(viewer);
+  const now = useExploreClock(plans);
   const { savedIds, toggleSave } = useSavedEvents();
   const [when, setWhen] = useState<WhenFilter>('Upcoming');
   const [query, setQuery] = useState('');
@@ -38,22 +34,12 @@ export function ExploreScreen() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const results = useMemo(
-    () => exploreResults(plans ?? [], { when, query, categories, size }, new Date()),
-    [plans, when, query, categories, size],
+    () => exploreResults(plans ?? [], { when, query, categories, size }, now),
+    [plans, when, query, categories, size, now],
   );
   const activeFilterCount = categories.length + (size ? 1 : 0);
 
-  const toEvent = ({ plan, version }: (typeof results)[number]): DemoEvent => ({
-    id: plan.id,
-    title: plan.title,
-    day: formatDate(version.date),
-    time: formatTime(version.time),
-    location: version.place.name,
-    groupSize: describeSize(plan.minSize, plan.maxSize),
-    image: images.loginBgTexture,
-    initiallySaved: false,
-    status: 'unresolved',
-  });
+  const toEvent = ({ plan }: (typeof results)[number]) => planToEvent(plan, viewer);
 
   return (
     <View className="flex-1 bg-background">

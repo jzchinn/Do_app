@@ -52,3 +52,14 @@ export function exploreResults(plans: readonly PlanView[], filters: ExploreFilte
     })
     .sort((a, b) => startsAt(a.version).getTime() - startsAt(b.version).getTime());
 }
+
+// The next moment the results can change just because time passed: a plan starting, or the day rolling over.
+export function nextRefreshAt(plans: readonly PlanView[], now: Date) {
+  const midnight = addDays(now, 1).getTime();
+  // One millisecond after the start, because a plan still counts at the exact moment it starts.
+  const starts = plans
+    .filter(plan => plan.versions.length > 0)
+    .map(plan => startsAt(originalVersion(plan)).getTime() + 1)
+    .filter(time => time > now.getTime());
+  return new Date(Math.min(midnight, ...starts));
+}

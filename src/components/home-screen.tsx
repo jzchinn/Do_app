@@ -9,6 +9,9 @@ import { EventCard } from '@/components/event-card';
 import { MakePlanButton } from '@/components/make-plan-button';
 import { images } from '@/constants/images';
 import { demoEvents, type DemoEvent, type EventCategory } from '@/data/demo-events';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useVisiblePlans } from '@/hooks/useVisiblePlans';
+import { savedPlanEvents } from '@/lib/plan-event';
 import { usePlans } from '@/store/plans';
 import { useSavedEvents } from '@/store/saved-events';
 import { formatDate, formatTime, type PostedPlan } from '@/types/plan';
@@ -29,9 +32,13 @@ export function HomeScreen({ profileImage, onOpenProfile, onCreatePlan }: Props)
   const [category, setCategory] = useState<EventCategory>('Going');
   const { savedIds, toggleSave } = useSavedEvents();
   const { posted } = usePlans();
+  const { id: viewer } = useCurrentUser();
+  const plans = useVisiblePlans(viewer);
   const myEvents = [...posted].sort((a, b) => a.date.getTime() - b.date.getTime() || minutesOfDay(a) - minutesOfDay(b)).map(toEvent);
   const demo = demoEvents.filter(event => category === 'Going' ? event.status === 'confirmed' : category === 'Past' ? event.status === 'past' : savedIds.has(event.id));
-  const events = category === 'My events' ? myEvents : demo;
+  // Saved also holds plans hearted on Explore, which come from the backend rather than the samples.
+  const saved = category === 'Saved' ? savedPlanEvents(plans ?? [], savedIds, viewer) : [];
+  const events = category === 'My events' ? myEvents : [...saved, ...demo];
 
   return (
     <View className="flex-1 bg-background">

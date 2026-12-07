@@ -5,7 +5,7 @@ Status as of 2026-12-01. Read this before touching matching, plan visibility, th
 There are two parts:
 
 1. **Done (Stage 1):** matching rules, a fake in-memory backend, six test users, tests, and a dev-only simulator screen.
-2. **Planned, not started:** "View as" user switching, so you can pick a test user and then use the *real* app screens as that person. The Explore page now exists (see [Prerequisite](#prerequisite-the-explore-page)), so this can resume.
+2. **Planned, not started:** "View as" user switching, so you can pick a test user and then use the *real* app screens as that person. The Explore page now exists (see [Prerequisite](#prerequisite-the-explore-page-built)), so this can resume.
 
 When this work was written it was **uncommitted on the `dev` branch**. Run `git status` and `git log` to see whether it has been committed since.
 
@@ -123,7 +123,7 @@ Quick check: as Alex, post min 3 / max 4. Farah sees nothing. Ben accepts, then 
 
 Explore (`src/components/explore-screen.tsx`, filtering in `src/lib/explore.ts`) reads plans through `useVisiblePlans(useCurrentUser().id)`, so "View as" plugs straight in. It shows other people's unmatched plans, soonest first, using each plan's **original** version. `src/hooks/useCurrentUser.ts` is a stand-in that always returns `alex`; the "View as" switcher should change it in one place.
 
-Not wired yet on Explore: the card's "Suggest a change" label does nothing, and there are no Accept / withdraw actions (`acceptVersion`, `withdrawAcceptance`, `suggestVersion` exist in the fake backend). The map button is disabled. Saving a card (heart) uses the local saved-events store, not the backend.
+Not wired yet on Explore: the card's "Suggest a change" label does nothing, and there are no Accept / withdraw actions (`acceptVersion`, `withdrawAcceptance`, `suggestVersion` exist in the fake backend). The map button is disabled. Saving a card (heart) keeps the plan id in the local saved-events store, not the backend. Home's **Saved** tab resolves those ids against `useVisiblePlans` (`savedPlanEvents` in `src/lib/plan-event.ts`), so a plan the viewer can no longer see drops out.
 
 ---
 
@@ -162,7 +162,7 @@ Planned mapping, using `useVisiblePlans(currentUser.id)`:
 | My events | plans where `isMine` (matched or not) |
 | Going | plans with `match`, and the matched date and time still upcoming |
 | Past | plans with `match`, and the date and time already passed |
-| Saved | **open question**. Today it's a private heart on events. It could stay a per-user local set, or become plans the user saved from Explore. |
+| Saved | Done: sample events plus backend plans hearted on Explore. **Open question:** whether the saved ids should be kept per user (today it is one local set). |
 
 **Open question for the owner:** keep the fixed sample events (tennis, picnic, …) as decoration, or replace them with fake-backend data (Home starts empty until someone posts)?
 
@@ -187,7 +187,7 @@ Step 1, then 2, then 3, then 4 (after Explore exists), then 5. After each step, 
 
 1. Where should the "Viewing as" switcher live (Profile only, or a floating pill on every screen)?
 2. Home's fixed sample events: keep or replace?
-3. What "Saved" means once plans are real.
+3. Whether saved plans are kept per user, and on the backend, once plans are real.
 4. Friends screen in dev: OK to show only the six test users?
 5. Zustand: install it (as `AGENTS.md` intends) or keep the existing context-provider pattern?
 
